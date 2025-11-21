@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>3 en Raya vs CPU</title>
+  <style>
+    body { background:#111827; color:#f9fafb; font-family:sans-serif; text-align:center; }
+    h1 { color:#10b981; }
+    #board { display:grid; grid-template-columns:repeat(3,100px); gap:8px; justify-content:center; margin:20px auto; }
+    .cell { width:100px; height:100px; background:#374151; display:flex; align-items:center; justify-content:center;
+            font-size:2.5rem; cursor:pointer; border-radius:8px; }
+    .cell:hover { background:#4b5563; }
+    .cell.win { background:#10b981; color:#fff; }
+    #status { margin-top:20px; font-weight:bold; }
+    button { margin-top:20px; padding:10px 20px; border:none; border-radius:8px; background:#374151; color:#f9fafb; cursor:pointer; }
+    button:hover { background:#4b5563; }
+  </style>
+</head>
+<body>
+  <h1>❌⭕ 3 en Raya</h1>
+  <div id="board"></div>
+  <div id="status">Tu turno (X)</div>
+  <button onclick="reset()">Reiniciar</button>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    let board = Array(9).fill('');
+    let gameOver = false;
+
+    const wins = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function render(){
+      boardEl.innerHTML = '';
+      board.forEach((v,i)=>{
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.textContent = v;
+        cell.dataset.idx = i;
+        cell.addEventListener('click', ()=> move(i));
+        boardEl.appendChild(cell);
+      });
+    }
+
+    function move(i){
+      if(gameOver || board[i]) return;
+      board[i] = 'X';
+      render();
+      if(checkWin('X')) return;
+      if(board.every(v=>v)) return end('Empate 🤝');
+      cpuMove();
+    }
+
+    function cpuMove(){
+      const best = minimax(board,'O').index;
+      board[best] = 'O';
+      render();
+      if(checkWin('O')) return;
+      if(board.every(v=>v)) return end('Empate 🤝');
+    }
+
+    function checkWin(player){
+      for(const [a,b,c] of wins){
+        if(board[a]===player && board[b]===player && board[c]===player){
+          [a,b,c].forEach(i=> boardEl.children[i].classList.add('win'));
+          end(`${player} gana 🎉`);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function end(msg){
+      gameOver = true;
+      statusEl.textContent = msg;
+    }
+
+    function reset(){
+      board = Array(9).fill('');
+      gameOver = false;
+      statusEl.textContent = 'Tu turno (X)';
+      render();
+    }
+
+    // Algoritmo Minimax
+    function minimax(newBoard, player){
+      const availSpots = newBoard.map((v,i)=> v?null:i).filter(i=> i!==null);
+
+      if(checkWinner(newBoard,'X')) return {score:-10};
+      if(checkWinner(newBoard,'O')) return {score:10};
+      if(availSpots.length===0) return {score:0};
+
+      const moves = [];
+      for(const i of availSpots){
+        const move = {index:i};
+        newBoard[i] = player;
+        if(player==='O'){
+          const result = minimax(newBoard,'X');
+          move.score = result.score;
+        } else {
+          const result = minimax(newBoard,'O');
+          move.score = result.score;
+        }
+        newBoard[i] = '';
+        moves.push(move);
+      }
+
+      let bestMove;
+      if(player==='O'){
+        let bestScore=-Infinity;
+        for(const m of moves){ if(m.score>bestScore){bestScore=m.score;bestMove=m;} }
+      } else {
+        let bestScore=Infinity;
+        for(const m of moves){ if(m.score<bestScore){bestScore=m.score;bestMove=m;} }
+      }
+      return bestMove;
+    }
+
+    function checkWinner(b,p){
+      return wins.some(([a,b1,c])=> b[a]===p && b[b1]===p && b[c]===p);
+    }
+
+    render();
+  </script>
+</body>
+</html>

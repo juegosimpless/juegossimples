@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pong</title>
+  <style>
+    :root{--bg:#0b1020;--panel:#1f2937;--text:#e5e7eb;--accent:#10b981}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+    header{width:100%;background:var(--panel);padding:16px;text-align:center;color:var(--accent);font-weight:700}
+    canvas{background:#0f172a;margin:20px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .hud{display:flex;gap:16px;align-items:center}
+    .btn{background:#374151;color:#e5e7eb;border:none;border-radius:8px;padding:8px 12px;cursor:pointer}
+    .btn:hover{background:#4b5563}
+    footer{color:#9ca3af;margin-top:auto;padding:16px}
+  </style>
+</head>
+<body>
+  <header>🏓 Pong</header>
+  <div class="hud">
+    <button class="btn" id="startBtn">Iniciar / Pausa</button>
+    <span>Controles: W/S (izq) • Flechas ↑/↓ (der)</span>
+  </div>
+  <canvas id="game" width="800" height="500"></canvas>
+  <footer>Primer jugador a 10 puntos gana.</footer>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const startBtn = document.getElementById('startBtn');
+
+    const W = canvas.width, H = canvas.height;
+    const paddleW = 12, paddleH = 90;
+    let left = { x: 30, y: H/2 - paddleH/2, vy: 0, score: 0 };
+    let right = { x: W-30-paddleW, y: H/2 - paddleH/2, vy: 0, score: 0 };
+    let ball = { x: W/2, y: H/2, vx: 5, vy: 3, r: 8, speed: 6 };
+    let running = false;
+
+    function resetBall(dir = (Math.random()<0.5? -1 : 1)){
+      ball.x = W/2; ball.y = H/2;
+      const angle = (Math.random()*0.6 - 0.3); // -0.3..0.3
+      ball.vx = dir * ball.speed * (0.9 + Math.random()*0.2);
+      ball.vy = ball.speed * angle;
+    }
+
+    function clampPaddles(){
+      for(const p of [left,right]){
+        p.y += p.vy;
+        if(p.y < 0) p.y = 0;
+        if(p.y + paddleH > H) p.y = H - paddleH;
+      }
+    }
+
+    function update(){
+      if(!running) return;
+      // Ball
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      // Top/bottom bounce
+      if(ball.y - ball.r < 0){ ball.y = ball.r; ball.vy *= -1; }
+      if(ball.y + ball.r > H){ ball.y = H - ball.r; ball.vy *= -1; }
+
+      // Left paddle collision
+      if(ball.x - ball.r < left.x + paddleW &&
+         ball.y > left.y && ball.y < left.y + paddleH){
+        ball.x = left.x + paddleW + ball.r;
+        const rel = (ball.y - (left.y + paddleH/2)) / (paddleH/2);
+        ball.vx = Math.abs(ball.vx);
+        ball.vy = ball.speed * rel;
+        ball.speed = Math.min(12, ball.speed + 0.2);
+      }
+
+      // Right paddle collision
+      if(ball.x + ball.r > right.x &&
+         ball.y > right.y && ball.y < right.y + paddleH){
+        ball.x = right.x - ball.r;
+        const rel = (ball.y - (right.y + paddleH/2)) / (paddleH/2);
+        ball.vx = -Math.abs(ball.vx);
+        ball.vy = ball.speed * rel;
+        ball.speed = Math.min(12, ball.speed + 0.2);
+      }
+
+      // Score
+      if(ball.x < -20){ right.score++; resetBall(1); }
+      if(ball.x > W+20){ left.score++; resetBall(-1); }
+
+      clampPaddles();
+      draw();
+      if(left.score >= 10 || right.score >= 10){
+        running = false;
+        drawGameOver();
+      } else {
+        requestAnimationFrame(update);
+      }
+    }
+
+    function drawCourt(){
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle = '#1f2937';
+      ctx.setLineDash([10,15]);
+      ctx.beginPath();
+      ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function draw(){
+      drawCourt();
+      // Scores
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '24px system-ui';
+      ctx.fillText(left.score, W/2 - 40, 40);
+      ctx.fillText(right.score, W/2 + 20, 40);
+
+      // Paddles
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(left.x, left.y, paddleW, paddleH);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(right.x, right.y, paddleW, paddleH);
+
+      // Ball
+      ctx.fillStyle = '#e5e7eb';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    function drawGameOver(){
+      draw();
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '28px system-ui';
+      const winner = left.score > right.score ? 'Izquierda' : 'Derecha';
+      ctx.fillText(`Fin del juego — Gana ${winner}`, W/2 - 170, H/2);
+    }
+
+    // Controls
+    const keys = {};
+    window.addEventListener('keydown', e=> { keys[e.code]=true; });
+    window.addEventListener('keyup', e=> { keys[e.code]=false; });
+
+    function handleInput(){
+      left.vy = 0; right.vy = 0;
+      if(keys['KeyW']) left.vy = -6;
+      if(keys['KeyS']) left.vy = 6;
+      if(keys['ArrowUp']) right.vy = -6;
+      if(keys['ArrowDown']) right.vy = 6;
+      requestAnimationFrame(handleInput);
+    }
+
+    startBtn.addEventListener('click', ()=>{
+      running = !running;
+      if(running){ requestAnimationFrame(update); }
+    });
+
+    resetBall();
+    draw();
+    handleInput();
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Adivina el Número</title>
+  <style>
+    body { background:#111827; color:#f9fafb; font-family:sans-serif; text-align:center; padding:40px }
+    h1 { color:#2563eb }
+    input, button { padding:10px; font-size:1rem; margin:10px; border-radius:8px; border:none }
+    input { width:80px; text-align:center }
+    button { background:#374151; color:#fff; cursor:pointer }
+    button:hover { background:#4b5563 }
+    .feedback { margin-top:20px; font-size:1.2rem }
+  </style>
+</head>
+<body>
+  <h1>🔢 Adivina el Número</h1>
+  <p>Estoy pensando en un número del 1 al 100</p>
+  <input type="number" id="guess" min="1" max="100" />
+  <button onclick="check()">Adivinar</button>
+  <div class="feedback" id="feedback"></div>
+
+  <script>
+    let secret = Math.floor(Math.random()*100)+1;
+    let intentos = 0;
+
+    function check(){
+      const val = parseInt(document.getElementById('guess').value,10);
+      if(isNaN(val) || val<1 || val>100){
+        document.getElementById('feedback').textContent = 'Introduce un número válido entre 1 y 100';
+        return;
+      }
+      intentos++;
+      if(val === secret){
+        document.getElementById('feedback').textContent = `¡Correcto! 🎉 Lo adivinaste en ${intentos} intentos`;
+      } else if(val < secret){
+        document.getElementById('feedback').textContent = 'Demasiado bajo 📉';
+      } else {
+        document.getElementById('feedback').textContent = 'Demasiado alto 📈';
+      }
+    }
+  </script>
+</body>
+</html>

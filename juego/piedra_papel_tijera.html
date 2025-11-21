@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Piedra, Papel o Tijera</title>
+  <style>
+    body { background:#111827; color:#f9fafb; font-family:sans-serif; text-align:center; padding:40px }
+    h1 { color:#10b981 }
+    .choices { display:flex; justify-content:center; gap:20px; margin:20px }
+    button { padding:12px 20px; font-size:1.2rem; border:none; border-radius:8px; background:#374151; color:#fff; cursor:pointer }
+    button:hover { background:#4b5563 }
+    .result { margin-top:20px; font-size:1.2rem }
+  </style>
+</head>
+<body>
+  <h1>✊ Piedra, Papel o Tijera</h1>
+  <p>Elige tu jugada:</p>
+  <div class="choices">
+    <button onclick="play('piedra')">🪨 Piedra</button>
+    <button onclick="play('papel')">📄 Papel</button>
+    <button onclick="play('tijera')">✂️ Tijera</button>
+  </div>
+  <div class="result" id="result"></div>
+
+  <script>
+    function play(player){
+      const opciones = ['piedra','papel','tijera'];
+      const cpu = opciones[Math.floor(Math.random()*3)];
+      let resultado = '';
+      if(player === cpu){
+        resultado = 'Empate 🤝';
+      } else if(
+        (player==='piedra' && cpu==='tijera') ||
+        (player==='papel' && cpu==='piedra') ||
+        (player==='tijera' && cpu==='papel')
+      ){
+        resultado = `Ganaste 🎉 la otra persona eligió ${cpu}`;
+      } else {
+        resultado = `Perdiste 💥 la otra persona eligió ${cpu}`;
+      }
+      document.getElementById('result').textContent = resultado;
+    }
+  </script>
+</body>
+</html>

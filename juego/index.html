@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini Juegos</title>
+  <style>
+    :root {
+      --bg: #111827;
+      --text: #f9fafb;
+      --muted: #ffffff;
+      --card-radius: 16px;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      padding: 40px 20px 20px;
+    }
+    header h1 {
+      font-size: 2.5rem;
+      margin: 0;
+      color: #10b981;
+    }
+    header p {
+      font-size: 1.2rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+      padding: 20px;
+      max-width: 1000px;
+      width: 100%;
+    }
+    .card {
+      background: #1f2937;
+      border-radius: var(--card-radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    .card p {
+      margin: 8px 0 16px;
+      color: var(--muted);
+    }
+    .card a {
+      align-self: flex-start;
+      background: #374151;
+      color: var(--text);
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .card a:hover {
+      background: #4b5563;
+      color: #10b981;
+    }
+    footer {
+      margin-top: auto;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 Mini Juegos ✨</h1>
+    <p>Selecciona un juego y diviértete</p>
+  </header>
+
+  <div class="grid">
+    <div class="card" style="background:#6d28d9">
+      <h2>✊ Piedra, Papel o Tijera</h2>
+      <p>Juega contra la computadora</p>
+      <a href="piedra_papel_tijera.html">Jugar Ahora →</a>
+    </div>
+    <div class="card" style="background:#2563eb">
+      <h2>🔢 Adivina el Número</h2>
+      <p>Adivina el número del 1 al 100</p>
+      <a href="adivina_numero.html">Jugar Ahora →</a>
+    </div>
+    <div class="card" style="background:#059669">
+      <h2>🎯 Tres en Raya</h2>
+      <p>Clásico juego de X y O</p>
+      <a href="tres_en_raya.html">Jugar Ahora →</a>
+    </div>
+    <div class="card" style="background:#f97316">
+      <h2>🏓 Ping Pong</h2>
+      <p>Encuentra las parejas</p>
+      <a href="pong.html">Jugar Ahora →</a>
+    </div>
+    <div class="card" style="background:#bbcd57">
+      <h2>💣 Buscaminas</h2>
+      <p>Descubre todas las casillas sin explotar</p>
+      <a href="buscaminas.html">Jugar Ahora →</a>
+    </div>
+    <div class="card" style="background:#ef4444">
+      <h2>🐍 Snake</h2>
+      <p>Come manzanas y evita chocar</p>
+      <a href="snake.html">Jugar Ahora →</a>
+    </div>
+  </div>
+
+  
